@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDF - حاسبة السكور</title>
+    <style>
+        /* إعدادات الخلفية البيضاء المتحركة بالنجوم */
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #000000;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        /* أنميشن النجوم المتحركة على خلفية بيضاء */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(circle, #000 10%, transparent 11%),
+                radial-gradient(circle, #555 10%, transparent 11%);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            animation: moveStars 20s linear infinite;
+            opacity: 0.08;
+            z-index: 0;
+        }
+
+        @keyframes moveStars {
+            from { background-position: 0 0, 25px 25px; }
+            to { background-position: 500px 1000px, 525px 1025px; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* الشريط العلوي المتحرك ومتغير الألوان */
+        .top-bar-container {
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 2;
+            padding: 12px 0;
+        }
+
+        .top-bar-text {
+            display: inline-block;
+            white-space: nowrap;
+            font-size: 22px;
+            font-weight: bold;
+            animation: marquee 10s linear infinite, changeColor 5s linear infinite;
+            padding-right: 100%;
+        }
+
+        @keyframes marquee {
+            0% { transform: translate3d(100%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        @keyframes changeColor {
+            0% { color: #ff3333; }
+            25% { color: #33ff33; }
+            50% { color: #3333ff; }
+            75% { color: #ffff33; }
+            100% { color: #ff3333; }
+        }
+
+        /* تصميم الكروت والأقسام */
+        .section {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #000000;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+
+        /* الحقول السوداء */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .input-black {
+            width: 100%;
+            padding: 12px;
+            background-color: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .input-black:focus {
+            background-color: #1a1a1a;
+            box-shadow: 0 0 8px rgba(0,0,0,0.3);
+        }
+
+        /* مربع النتيجة الديناميكي */
+        .result-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .result-box {
+            flex: 1;
+            padding: 12px;
+            background-color: #000000;
+            color: #ffffff;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.4s ease;
+        }
+
+        .status-text {
+            font-size: 20px;
+            font-weight: bold;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        /* ألوان الحقل الثالث حسب النتيجة */
+        .bg-win {
+            background-color: #2ecc71 !important; /* أخضر */
+            color: #ffffff !important;
+        }
+
+        .bg-lose {
+            background-color: #e74c3c !important; /* أحمر */
+            color: #ffffff !important;
+        }
+
+        .text-win { color: #2ecc71; }
+        .text-lose { color: #e74c3c; }
+
+        /* القسم الثاني الضبابي قريباً */
+        .blur-section {
+            position: relative;
+            filter: blur(4px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .soon-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .soon-badge {
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 15px 40px;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 2px solid #fff;
+        }
+
+        .section-wrapper {
+            position: relative;
+        }
+
+        /* الشريط السفلي */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #000000;
+            color: #ffffff;
+            text-align: center;
+            padding: 15px 0;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div class="top-bar-container">
+        <div class="top-bar-text">حسب نقاطك مع PK8</div>
+    </div>
+
+    <div class="container">
+
+        <div class="section">
+            <div class="section-title">حسب نقاطك مع اساطير الشعبية</div>
+            
+            <div class="form-group">
+                <label>ادخل شعبيتك:</label>
+                <input type="number" id="myPopularity" class="input-black" placeholder="أدخل شعبيتك بالأرقام" oninput="calculateScore()">
+            </div>
+
+            <div class="form-group">
+                <label>شعبيت خصمك:</label>
+                <input type="number" id="enemyPopularity" class="input-black" placeholder="أدخل شعبية خصمك بالأرقام" oninput="calculateScore()">
+            </div>
+
+            <div class="form-group">
+                <label>عدد النقاط والنتيجة:</label>
+                <div class="result-container">
+                    <div id="resultBox" class="result-box">0</div>
+                    <div id="statusText" class="status-text">-</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>كم ماخذ من خصمك:</label>
+                <input type="text" id="takenPoints" class="input-black" readonly placeholder="0">
+            </div>
+        </div>
+
+        <div class="section-wrapper">
+            <div class="soon-overlay">
+                <span class="soon-badge">Soon</span>
+            </div>
+            <div class="section blur-section">
+                <div class="section-title">نقاط حرب الفريق</div>
+                
+                <div class="form-group">
+                    <label>نقاط الفريق A:</label>
+                    <input type="number" class="input-black" disabled>
+                </div>
+                
+                <div class="form-group">
+                    <label>نقاط الفريق B:</label>
+                    <input type="number" class="input-black" disabled>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-bar">
+        بيكادو
+    </div>
+
+    <script>
+        // دالة مبرمجة طبقاً للجدول المرسل في الصورة تماماً
+        function getPointsFromImageTable(pop) {
+            if (pop < 0) return 0;
+            if (pop <= 1500) return 6;
+            if (pop >= 2000 && pop <= 3000) return 10;
+            if (pop >= 4000 && pop <= 8000) return 14;
+            if (pop >= 10000 && pop <= 14000) return 16;
+            if (pop >= 15000 && pop <= 46000) return 20;
+            if (pop >= 50000 && pop <= 114000) return 24;
+            if (pop >= 121000 && pop <= 250000) return 28;
+            if (pop >= 260000 && pop <= 480000) return 32;
+            if (pop >= 480001 && pop <= 560000) return 36; 
+            if (pop > 560000 && pop <= 850000) return 38;  
+            if (pop >= 850001 && pop <= 1500000) return 40; 
+            if (pop >= 1500001) return 42; 
+            
+            // سد الثغرات البسيطة بين الفئات لضمان عدم حدوث خطأ
+            if (pop > 1500 && pop < 2000) return 6;
+            if (pop > 3000 && pop < 4000) return 10;
+            if (pop > 8000 && pop < 10000) return 14;
+            if (pop > 14000 && pop < 15000) return 16;
+            if (pop > 46000 && pop < 50000) return 20;
+            if (pop > 114000 && pop < 121000) return 24;
+            if (pop > 250000 && pop < 260000) return 28;
+            
+            return 6; 
+        }
+
+        function calculateScore() {
+            const myPop = parseFloat(document.getElementById('myPopularity').value) || 0;
+            const enemyPop = parseFloat(document.getElementById('enemyPopularity').value) || 0;
+            
+            const resultBox = document.getElementById('resultBox');
+            const statusText = document.getElementById('statusText');
+            const takenPoints = document.getElementById('takenPoints');
+
+            if (myPop === 0 && enemyPop === 0) {
+                resultBox.className = "result-box";
+                resultBox.innerText = "0";
+                statusText.innerText = "-";
+                statusText.className = "status-text";
+                takenPoints.value = "0";
+                return;
+            }
+
+            // استخراج النقاط الأصلية بناءً على جدول الصورة
+            const myBasePoints = getPointsFromImageTable(myPop);
+            const enemyBasePoints = getPointsFromImageTable(enemyPop);
+
+            if (myPop > enemyPop) {
+                // حالة الفوز: نقاطك كاملة + نصف نقاط الخصم
+                const halfEnemy = enemyBasePoints / 2;
+                const totalScore = myBasePoints + halfEnemy;
+
+                resultBox.className = "result-box bg-win";
+                resultBox.innerText = totalScore + " نقطة";
+                statusText.innerText = "فائز";
+                statusText.className = "status-text text-win";
+                
+                takenPoints.value = halfEnemy + " نقطة (نصف نقاط خصمك الـ " + enemyBasePoints + ")";
+            } else if (myPop < enemyPop) {
+                // حالة الخسارة: ينزل لك فقط نصف نقاطك الأساسية لأن الخصم أخذ النصف الآخر
+                const myHalf = myBasePoints / 2;
+
+                resultBox.className = "result-box bg-lose";
+                resultBox.innerText = myHalf + " نقطة";
+                statusText.innerText = "خسران";
+                statusText.className = "status-text text-lose";
+                
+                takenPoints.value = "0";
+            } else {
+                // حالة التعادل التام في الرقم
+                resultBox.className = "result-box";
+                resultBox.innerText = myBasePoints + " نقطة";
+                statusText.innerText = "تعادل";
+                statusText.className = "status-text";
+                takenPoints.value = "0";
+            }
+        }
+    </script>
+</body>
+</html>
